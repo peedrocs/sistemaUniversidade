@@ -25,7 +25,7 @@ public abstract class Pessoa {
 
     @Override
     public String toString() {
-        return String.format("ID: " + id +  " / Nome: " +nome+" / Email: "+email+ " / Ocupação: "+getOcupacao());
+        return "ID: " + id +  " / Nome: " +nome+" / Email: "+email+ " / Ocupação: "+getOcupacao();
     }
     
 }

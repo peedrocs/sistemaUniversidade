@@ -1,10 +1,3 @@
-O usuário deve executar esses dois comandos no terminal para compilar e executar o sistema.
-javac -cp "lib\postgresql-42.7.8.jar;." classes\*.java dao\*.java SistemaUniversidade.java
-java -cp "lib\postgresql-42.7.8.jar;."SistemaUniversidade
-
-Para o usuário conseguir tem a implementação do banco de dados ele deve executar o seguinte script no PostgreSQL
-
---criar schema usado pela aplicação
 CREATE SCHEMA IF NOT EXISTS universidadeschema;
 
 --tabelas principais
