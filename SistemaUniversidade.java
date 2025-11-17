@@ -7,6 +7,7 @@ public class SistemaUniversidade {
     private EstudanteDAO estudanteDao = new EstudanteDAO();
     private ProfessorDAO professorDAO = new ProfessorDAO();
     private CursoDAO cursoDAO = new CursoDAO();
+    private MatriculaDAO matriculaDAO = new MatriculaDAO(); // novo
 
     public static void main(String[] args) {
         new SistemaUniversidade().run();
@@ -18,6 +19,7 @@ public class SistemaUniversidade {
             System.out.println("1 - Gerenciar Alunos");
             System.out.println("2 - Gerenciar Professores");
             System.out.println("3 - Gerenciar Cursos");
+            System.out.println("4 - Gerenciar Matrículas"); // novo
             System.out.println("0 - Sair");
             System.out.print("Escolha: ");
             String opt = sc.nextLine();
@@ -26,6 +28,7 @@ public class SistemaUniversidade {
                 case "1" : gerenciarEstudantes(); break;
                 case "2" : gerenciarProfessores(); break;
                 case "3" : gerenciarCursos(); break;
+                case "4" : gerenciarMatriculas(); break; // novo
                 case "0" : {System.out.println("Encerrando."); return;}
                 default : System.out.println("Opção Inválida!"); break;
             }
@@ -242,6 +245,101 @@ public class SistemaUniversidade {
         }
     }
 
+    private void gerenciarMatriculas() {
+        while (true) {
+            System.out.println("\n=== Gerenciamento de Matrículas ===");
+            System.out.println("1 - Cadastrar matrícula");
+            System.out.println("2 - Listar todas as matrículas");
+            System.out.println("3 - Listar matrículas por estudante");
+            System.out.println("4 - Listar matrículas por curso");
+            System.out.println("5 - Remover matrícula por ID");
+            System.out.println("6 - Remover matrícula por estudante e curso");
+            System.out.println("0 - Voltar");
+            System.out.print("Escolha: ");
+            String opc = sc.nextLine();
+
+            switch (opc) {
+                case "1": {
+                    List<Estudante> alunos = estudanteDao.listar();
+                    List<Curso> cursos = cursoDAO.listar();
+                    if (alunos.isEmpty()) { System.out.println("Nenhum aluno cadastrado."); break; }
+                    if (cursos.isEmpty()) { System.out.println("Nenhum curso cadastrado."); break; }
+
+                    System.out.println("\nAlunos:");
+                    for (Estudante e : alunos) System.out.println(e);
+                    System.out.print("ID do estudante: ");
+                    int eid = lerInt();
+                    Estudante est = findEstudanteById(eid);
+                    if (est == null) { System.out.println("Estudante não encontrado."); break; }
+
+                    System.out.println("\nCursos:");
+                    for (Curso c : cursos) System.out.println(c);
+                    System.out.print("ID do curso: ");
+                    int cid = lerInt();
+                    Curso cur = findCursoById(cid);
+                    if (cur == null) { System.out.println("Curso não encontrado."); break; }
+
+                    if (matriculaDAO.existeMatricula(eid, cid)) {
+                        System.out.println("Matrícula já existe para esse estudante neste curso.");
+                        break;
+                    }
+
+                    Matricula m = new Matricula(est, cur);
+                    matriculaDAO.salvar(m);
+                    System.out.println("Matrícula cadastrada. ID = " + m.getId());
+                    break;
+                }
+                case "2": {
+                    List<Matricula> lista = matriculaDAO.listar();
+                    if (lista.isEmpty()) System.out.println("Nenhuma matrícula encontrada.");
+                    for (Matricula m : lista) System.out.println(m);
+                    break;
+                }
+                case "3": {
+                    System.out.print("ID do estudante: ");
+                    int eid = lerInt();
+                    Estudante est = findEstudanteById(eid);
+                    if (est == null) { System.out.println("Estudante não encontrado."); break; }
+                    List<Matricula> lista = matriculaDAO.listarPorEstudante(eid);
+                    if (lista.isEmpty()) System.out.println("Nenhuma matrícula encontrada para esse estudante.");
+                    for (Matricula m : lista) System.out.println(m);
+                    break;
+                }
+                case "4": {
+                    System.out.print("ID do curso: ");
+                    int cid = lerInt();
+                    Curso cur = findCursoById(cid);
+                    if (cur == null) { System.out.println("Curso não encontrado."); break; }
+                    List<Matricula> lista = matriculaDAO.listarPorCurso(cid);
+                    if (lista.isEmpty()) System.out.println("Nenhuma matrícula encontrada para esse curso.");
+                    for (Matricula m : lista) System.out.println(m);
+                    break;
+                }
+                case "5": {
+                    System.out.print("ID da matrícula a remover: ");
+                    int mid = lerInt();
+                    Matricula existente = findMatriculaById(mid);
+                    if (existente == null) { System.out.println("Matrícula não encontrada."); break; }
+                    matriculaDAO.deletar(mid);
+                    System.out.println("Matrícula removida.");
+                    break;
+                }
+                case "6": {
+                    System.out.print("ID do estudante: ");
+                    int eid2 = lerInt();
+                    System.out.print("ID do curso: ");
+                    int cid2 = lerInt();
+                    if (!matriculaDAO.existeMatricula(eid2, cid2)) { System.out.println("Matrícula não encontrada."); break; }
+                    matriculaDAO.deletarPorEstudanteECurso(eid2, cid2);
+                    System.out.println("Matrícula removida.");
+                    break;
+                }
+                case "0": return;
+                default: System.out.println("Opção inválida!"); break;
+            }
+        }
+    }
+
     private int lerInt() {
         try {
             return Integer.parseInt(sc.nextLine().trim());
@@ -265,6 +363,12 @@ public class SistemaUniversidade {
     private Curso findCursoById(int id) {
         if (id <= 0) return null;
         for (Curso c : cursoDAO.listar()) if (c.getId() == id) return c;
+        return null;
+    }
+
+    private Matricula findMatriculaById(int id) {
+        if (id <= 0) return null;
+        for (Matricula m : matriculaDAO.listar()) if (m.getId() == id) return m;
         return null;
     }
 }
